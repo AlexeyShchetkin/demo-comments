@@ -8,33 +8,6 @@ servers:
     description: Local development server
 paths:
   /news:
-    get:
-      summary: Получить список новостей
-      operationId: getNewsList
-      tags:
-        - News
-      parameters:
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 10
-          description: Количество новостей на странице
-      responses:
-        '200':
-          description: Успешный ответ
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/News'
     post:
       summary: Создать новость
       operationId: createNews
@@ -111,33 +84,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
   /video-posts:
-    get:
-      summary: Получить список видео постов
-      operationId: getVideoPostsList
-      tags:
-        - VideoPosts
-      parameters:
-        - name: limit
-          in: query
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 10
-          description: Количество видео постов на странице
-      responses:
-        '200':
-          description: Успешный ответ
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/VideoPost'
     post:
       summary: Создать видео пост
       operationId: createVideoPost
@@ -209,6 +155,195 @@ paths:
                     $ref: '#/components/schemas/CommentsPagination'
         '404':
           description: Видео пост не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /comments:
+    get:
+      summary: Получить список комментариев
+      operationId: getCommentsList
+      tags:
+        - Comments
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Количество комментариев на странице
+        - name: commentable_type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - App\Models\News
+              - App\Models\VideoPost
+              - App\Models\Comment
+          description: Тип сущности для фильтрации комментариев
+        - name: commentable_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: UUID сущности для фильтрации комментариев (требуется вместе с commentable_type)
+        - name: root_only
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: Получить только корневые комментарии (без родителя)
+        - name: parent_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: UUID родительского комментария для фильтрации ответов
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Comment'
+    post:
+      summary: Создать комментарий
+      operationId: createComment
+      tags:
+        - Comments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+      responses:
+        '201':
+          description: Комментарий успешно создан
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Comment'
+        '422':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /comments/{id}:
+    get:
+      summary: Получить комментарий с ответами
+      operationId: getComment
+      tags:
+        - Comments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID комментария
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          description: Количество ответов на странице
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Comment'
+                  replies:
+                    $ref: '#/components/schemas/RepliesPagination'
+        '404':
+          description: Комментарий не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Обновить комментарий
+      operationId: updateComment
+      tags:
+        - Comments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID комментария
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCommentRequest'
+      responses:
+        '200':
+          description: Комментарий успешно обновлен
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Comment'
+        '404':
+          description: Комментарий не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+    delete:
+      summary: Удалить комментарий
+      operationId: deleteComment
+      tags:
+        - Comments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID комментария
+      responses:
+        '204':
+          description: Комментарий успешно удален
+        '404':
+          description: Комментарий не найден
           content:
             application/json:
               schema:
@@ -306,6 +441,14 @@ components:
           type: string
           format: uuid
           description: UUID сущности, к которой относится комментарий
+        replies_count:
+          type: integer
+          description: Количество ответов на комментарий (только если загружены replies)
+        replies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+          description: Массив ответов на комментарий (только если загружены)
         created_at:
           type: string
           format: date-time
@@ -374,6 +517,70 @@ components:
       required:
         - title
         - description
+    CreateCommentRequest:
+      type: object
+      properties:
+        user_id:
+          type: integer
+          description: ID пользователя
+        content:
+          type: string
+          description: Содержимое комментария
+        commentable_type:
+          type: string
+          enum:
+            - App\Models\News
+            - App\Models\VideoPost
+            - App\Models\Comment
+          description: Тип сущности, к которой относится комментарий
+        commentable_id:
+          type: string
+          format: uuid
+          description: UUID сущности, к которой относится комментарий
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID родительского комментария (если это ответ на комментарий)
+      required:
+        - user_id
+        - content
+        - commentable_type
+        - commentable_id
+    UpdateCommentRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          description: Содержимое комментария
+      required:
+        - content
+    RepliesPagination:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+          description: Массив ответов на комментарий
+        next_page_url:
+          type: string
+          format: uri
+          nullable: true
+          description: URL следующей страницы ответов
+        next_cursor:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID последнего ответа для следующей страницы
+        has_more:
+          type: boolean
+          description: Есть ли еще ответы
+      required:
+        - data
+        - next_page_url
+        - next_cursor
+        - has_more
     ValidationError:
       type: object
       properties:

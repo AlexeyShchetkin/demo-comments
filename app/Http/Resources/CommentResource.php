@@ -31,6 +31,10 @@ class CommentResource extends JsonResource
             'parent_id' => $resource->parent_id,
             'commentable_type' => $resource->commentable_type,
             'commentable_id' => $resource->commentable_id,
+            'replies_count' => $this->whenLoaded('replies', fn() => $resource->replies->count()),
+            'replies' => $this->whenLoaded('replies', function () use ($resource) {
+                return CommentResource::collection($resource->replies);
+            }),
             'created_at' => $resource->created_at,
             'updated_at' => $resource->updated_at,
         ];

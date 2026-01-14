@@ -3,29 +3,16 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ShowVideoPostRequest;
 use App\Http\Requests\StoreVideoPostRequest;
 use App\Http\Resources\CommentResource;
 use App\Http\Resources\VideoPostResource;
 use App\Models\VideoPost;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\ResourceCollection;
 use Symfony\Component\HttpFoundation\Response;
 
 class VideoPostController extends Controller
 {
-    const DEFAULT_LIMIT = 20;
-    const MAX_LIMIT = 100;
-
-    public function index(Request $request): ResourceCollection
-    {
-        $limit = min((int) $request->input('limit', self::DEFAULT_LIMIT), self::MAX_LIMIT);
-
-        $videoPosts = VideoPost::query()->cursorPaginate($limit);
-
-        return VideoPostResource::collection($videoPosts);
-    }
-
     public function store(StoreVideoPostRequest $request): JsonResponse
     {
         $videoPost = VideoPost::create($request->validated());
@@ -33,10 +20,10 @@ class VideoPostController extends Controller
         return VideoPostResource::make($videoPost)->response()->setStatusCode(Response::HTTP_CREATED);
     }
 
-    public function show(VideoPost $videoPost, Request $request)
+    public function show(VideoPost $videoPost, ShowVideoPostRequest $request): JsonResponse
     {
-        $limit = min((int) $request->input('limit', self::DEFAULT_LIMIT), self::MAX_LIMIT);
-        $cursor = $request->input('cursor');
+        $limit = $request->validated('limit');
+        $cursor = $request->validated('cursor');
 
         $comments = $videoPost->comments()
             ->with('user')
@@ -44,7 +31,7 @@ class VideoPostController extends Controller
             ->orderBy('id', 'desc')
             ->cursorPaginate($limit);
 
-        return [
+        return response()->json([
             'data' => new VideoPostResource($videoPost),
             'comments' => [
                 'data' => CommentResource::collection($comments->items()),
@@ -52,6 +39,6 @@ class VideoPostController extends Controller
                 'next_cursor' => $comments->nextCursor()?->encode(),
                 'has_more' => $comments->hasMorePages(),
             ],
-        ];
+        ]);
     }
 }
