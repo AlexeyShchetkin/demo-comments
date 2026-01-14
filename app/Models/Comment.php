@@ -2,13 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -17,16 +16,16 @@ use Illuminate\Support\Carbon;
  * @property string $commentable_id
  * @property string|null $parent_id
  * @property string $content
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
- * @property-read User $user
- * @property-read News|VideoPost|Comment $commentable
- * @property-read Comment|null $parent
- * @property-read Collection<int, Comment> $replies
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\User $user
+ * @property-read \App\Models\News|\App\Models\VideoPost|\App\Models\Comment $commentable
+ * @property-read \App\Models\Comment|null $parent
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Comment> $replies
  */
 class Comment extends Model
 {
-    use HasUuids;
+    use HasFactory, HasUuids;
 
     protected $fillable = [
         'user_id',
