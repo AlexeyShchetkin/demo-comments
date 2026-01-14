@@ -17,10 +17,17 @@ return new class extends Migration
         Schema::create('comments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->morphs('commentable'); // commentable_type, commentable_id
-            $table->foreignUuid('parent_id')->nullable()->constrained('comments')->onDelete('cascade');
+            $table->string('commentable_type');
+            $table->uuid('commentable_id');
+            $table->uuid('parent_id')->nullable();
             $table->text('content');
             $table->timestamps();
+
+            $table->index(['commentable_type', 'commentable_id']);
+        });
+
+        Schema::table('comments', function (Blueprint $table) {
+            $table->foreign('parent_id')->references('id')->on('comments')->cascadeOnDelete();
         });
     }
 
