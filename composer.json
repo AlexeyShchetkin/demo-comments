@@ -32,6 +32,9 @@
         }
     },
     "scripts": {
+        "app:dev:init": [
+            "@php artisan migrate:fresh --seeder=DatabaseSeederDev"
+        ],
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
