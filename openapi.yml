@@ -1,0 +1,395 @@
+openapi: 3.0.3
+info:
+  title: Comments API
+  description: API для системы комментариев к новостям и видео постам
+  version: 1.0.0
+servers:
+  - url: http://localhost/api/v1
+    description: Local development server
+paths:
+  /news:
+    get:
+      summary: Получить список новостей
+      operationId: getNewsList
+      tags:
+        - News
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          description: Количество новостей на странице
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/News'
+    post:
+      summary: Создать новость
+      operationId: createNews
+      tags:
+        - News
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNewsRequest'
+      responses:
+        '201':
+          description: Новость успешно создана
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/News'
+        '422':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /news/{id}:
+    get:
+      summary: Получить новость с комментариями
+      operationId: getNews
+      tags:
+        - News
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID новости
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: UUID последнего комментария для курсорной пагинации
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Количество комментариев на странице
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/News'
+                  comments:
+                    $ref: '#/components/schemas/CommentsPagination'
+        '404':
+          description: Новость не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /video-posts:
+    get:
+      summary: Получить список видео постов
+      operationId: getVideoPostsList
+      tags:
+        - VideoPosts
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          description: Количество видео постов на странице
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/VideoPost'
+    post:
+      summary: Создать видео пост
+      operationId: createVideoPost
+      tags:
+        - VideoPosts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVideoPostRequest'
+      responses:
+        '201':
+          description: Видео пост успешно создан
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/VideoPost'
+        '422':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /video-posts/{id}:
+    get:
+      summary: Получить видео пост с комментариями
+      operationId: getVideoPost
+      tags:
+        - VideoPosts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID видео поста
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: UUID последнего комментария для курсорной пагинации
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Количество комментариев на странице
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/VideoPost'
+                  comments:
+                    $ref: '#/components/schemas/CommentsPagination'
+        '404':
+          description: Видео пост не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    News:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: UUID новости
+        title:
+          type: string
+          description: Заголовок новости
+        description:
+          type: string
+          description: Описание новости
+        created_at:
+          type: string
+          format: date-time
+          description: Дата создания
+        updated_at:
+          type: string
+          format: date-time
+          description: Дата обновления
+      required:
+        - id
+        - title
+        - description
+        - created_at
+        - updated_at
+    VideoPost:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: UUID видео поста
+        title:
+          type: string
+          description: Заголовок видео поста
+        description:
+          type: string
+          description: Описание видео поста
+        created_at:
+          type: string
+          format: date-time
+          description: Дата создания
+        updated_at:
+          type: string
+          format: date-time
+          description: Дата обновления
+      required:
+        - id
+        - title
+        - description
+        - created_at
+        - updated_at
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: UUID комментария
+        user_id:
+          type: integer
+          description: ID пользователя
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+          description: Данные пользователя
+        content:
+          type: string
+          description: Содержимое комментария
+        parent_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID родительского комментария (если это ответ)
+        commentable_type:
+          type: string
+          description: Тип сущности, к которой относится комментарий
+          enum:
+            - App\Models\News
+            - App\Models\VideoPost
+            - App\Models\Comment
+        commentable_id:
+          type: string
+          format: uuid
+          description: UUID сущности, к которой относится комментарий
+        created_at:
+          type: string
+          format: date-time
+          description: Дата создания
+        updated_at:
+          type: string
+          format: date-time
+          description: Дата обновления
+      required:
+        - id
+        - user_id
+        - content
+        - commentable_type
+        - commentable_id
+        - created_at
+        - updated_at
+    CommentsPagination:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+          description: Массив комментариев
+        next_page_url:
+          type: string
+          format: uri
+          nullable: true
+          description: URL следующей страницы комментариев
+        next_cursor:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID последнего комментария для следующей страницы
+        has_more:
+          type: boolean
+          description: Есть ли еще комментарии
+      required:
+        - data
+        - next_page_url
+        - next_cursor
+        - has_more
+    CreateNewsRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          description: Заголовок новости
+        description:
+          type: string
+          description: Описание новости
+      required:
+        - title
+        - description
+    CreateVideoPostRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          description: Заголовок видео поста
+        description:
+          type: string
+          description: Описание видео поста
+      required:
+        - title
+        - description
+    ValidationError:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
