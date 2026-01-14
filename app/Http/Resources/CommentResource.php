@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,21 +15,24 @@ class CommentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        /** @var Comment $resource */
+        $resource = $this->resource;
+        
         return [
-            'id' => $this->id,
-            'user_id' => $this->user_id,
-            'user' => $this->whenLoaded('user', function () {
+            'id' => $resource->id,
+            'user_id' => $resource->user_id,
+            'user' => $this->whenLoaded('user', function () use ($resource) {
                 return [
-                    'id' => $this->user->id,
-                    'name' => $this->user->name,
+                    'id' => $resource->user->id,
+                    'name' => $resource->user->name,
                 ];
             }),
-            'content' => $this->content,
-            'parent_id' => $this->parent_id,
-            'commentable_type' => $this->commentable_type,
-            'commentable_id' => $this->commentable_id,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'content' => $resource->content,
+            'parent_id' => $resource->parent_id,
+            'commentable_type' => $resource->commentable_type,
+            'commentable_id' => $resource->commentable_id,
+            'created_at' => $resource->created_at,
+            'updated_at' => $resource->updated_at,
         ];
     }
 }

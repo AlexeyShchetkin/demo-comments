@@ -12,6 +12,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.8",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.24",
         "laravel/sail": "^1.41",
@@ -34,6 +35,9 @@
     "scripts": {
         "app:dev:init": [
             "@php artisan migrate:fresh --seeder=DatabaseSeederDev"
+        ],
+        "app:phpstan": [
+            "@php ./vendor/bin/phpstan analyse --memory-limit=4G"
         ],
         "setup": [
             "composer install",
