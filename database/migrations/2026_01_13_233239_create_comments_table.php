@@ -24,6 +24,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['commentable_type', 'commentable_id']);
+            $table->index(['parent_id']);
         });
 
         Schema::table('comments', function (Blueprint $table) {

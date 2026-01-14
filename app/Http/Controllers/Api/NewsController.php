@@ -7,21 +7,26 @@ use App\Http\Requests\StoreNewsRequest;
 use App\Http\Resources\CommentResource;
 use App\Http\Resources\NewsResource;
 use App\Models\News;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\ResourceCollection;
 use Symfony\Component\HttpFoundation\Response;
 
 class NewsController extends Controller
 {
-    public function index(Request $request)
+    const DEFAULT_LIMIT = 20;
+    const MAX_LIMIT = 100;
+
+    public function index(Request $request): ResourceCollection
     {
-        $limit = (int) $request->input('limit', 10);
+        $limit = min((int) $request->input('limit', self::DEFAULT_LIMIT), self::MAX_LIMIT);
 
         $news = News::query()->cursorPaginate($limit);
 
         return NewsResource::collection($news);
     }
 
-    public function store(StoreNewsRequest $request)
+    public function store(StoreNewsRequest $request): JsonResponse
     {
         $news = News::create($request->validated());
 
@@ -30,10 +35,12 @@ class NewsController extends Controller
 
     public function show(News $news, Request $request)
     {
-        $limit = (int) $request->input('limit', 10);
+        $limit = min((int) $request->input('limit', self::DEFAULT_LIMIT), self::MAX_LIMIT);
+        $cursor = $request->input('cursor');
 
         $comments = $news->comments()
             ->with('user')
+            ->when($cursor, fn($query) => $query->where('id', '<', $cursor))
             ->orderBy('id', 'desc')
             ->cursorPaginate($limit);
 
